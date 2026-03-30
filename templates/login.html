@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Login – TaskFlow{% endblock %}
+
+{% block head %}
+<style>
+  .auth-wrap {
+    min-height: calc(100vh - 65px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+  .auth-box {
+    width: 100%;
+    max-width: 420px;
+  }
+  .auth-heading {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+    letter-spacing: -1px;
+  }
+  .auth-sub {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 28px;
+  }
+  .auth-footer {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .auth-footer a { color: var(--accent); text-decoration: none; }
+  .auth-footer a:hover { text-decoration: underline; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-box" data-aos="zoom-in" data-aos-duration="600">
+    <div class="card">
+      <h1 class="auth-heading">Welcome back</h1>
+      <p class="auth-sub">Sign in to manage your tasks</p>
+      
+      <form method="POST">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" name="username" placeholder="your username" required autofocus>
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" name="password" placeholder="••••••••" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary"
+                style="width:100%; justify-content:center; padding:12px;">
+          Sign In →
+        </button>
+      </form>
+    </div>
+
+    <p class="auth-footer">
+      No account? <a href="{{ url_for('register') }}">Create one</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

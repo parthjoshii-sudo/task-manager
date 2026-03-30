@@ -1,0 +1,273 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - TaskFlow{% endblock %}
+
+{% block head %}
+<style>
+  .page-header { margin-bottom: 28px; }
+  .page-header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.9rem;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+    margin-bottom: 4px;
+  }
+  .page-header p { color: var(--muted); font-size: 0.9rem; }
+
+  .stats { display: flex; gap: 14px; margin-bottom: 28px; }
+  .stat-card {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+  }
+  .stat-card.total .stat-num { color: var(--accent2); }
+  .stat-card.pend  .stat-num { color: var(--warn); }
+  .stat-card.done  .stat-num { color: var(--accent); }
+
+  .add-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+    margin-bottom: 14px;
+    width: fit-content;
+  }
+  .add-toggle:hover { color: var(--text); }
+  .add-form { display: none; margin-bottom: 28px; }
+  .add-form.open { display: block; animation: fadeIn .25s ease; }
+  .add-row {
+    display: grid;
+    grid-template-columns: 1fr 160px;
+    gap: 12px;
+  }
+
+  .filters {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .filter-label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    margin-right: 4px;
+  }
+  .pill {
+    padding: 5px 14px;
+    border-radius: 99px;
+    font-size: 0.82rem;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    text-decoration: none;
+    transition: all .2s;
+  }
+  .pill:hover  { border-color: var(--accent2); color: var(--text); }
+  .pill.active { background: var(--accent2); color: #fff; border-color: var(--accent2); }
+  .sep { width: 1px; height: 20px; background: var(--border); }
+
+  .task-list { display: flex; flex-direction: column; gap: 10px; }
+  .task-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    transition: all .3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+  .task-card:hover {
+    border-color: var(--accent2);
+    transform: translateY(-4px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+  }
+  .task-card.done-card { opacity: .5; }
+
+  .priority-dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 6px;
+  }
+  .priority-dot.low    { background: var(--low); }
+  .priority-dot.medium { background: var(--med); }
+  .priority-dot.high   { background: var(--high); }
+
+  .task-body { flex: 1; min-width: 0; }
+  .task-title {
+    font-weight: 500;
+    font-size: 0.97rem;
+    margin-bottom: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .task-card.done-card .task-title { text-decoration: line-through; }
+  .task-desc {
+    font-size: 0.83rem;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .task-meta { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .badge {
+    font-size: 0.72rem;
+    padding: 2px 9px;
+    border-radius: 99px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  .badge.low    { background: rgba(52,211,153,.12);  color: var(--low); }
+  .badge.medium { background: rgba(251,191,36,.12);  color: var(--med); }
+  .badge.high   { background: rgba(248,113,113,.12); color: var(--high); }
+  .badge.done   { background: rgba(129,140,248,.12); color: var(--accent2); }
+  .task-date { font-size: 0.77rem; color: var(--muted); }
+  .task-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+  .empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+    font-size: 0.93rem;
+  }
+  .empty-icon { font-size: 2.5rem; margin-bottom: 12px; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header" data-aos="fade-down">
+  <h1>My Tasks</h1>
+  <p>Manage and track everything you need to do</p>
+</div>
+
+<div class="stats">
+  <div class="stat-card total" data-aos="zoom-in" data-aos-delay="100">
+    <div class="stat-num">{{ total }}</div>
+    <div class="stat-label">Total Tasks</div>
+  </div>
+  <div class="stat-card pend" data-aos="zoom-in" data-aos-delay="200">
+    <div class="stat-num">{{ pending }}</div>
+    <div class="stat-label">Pending</div>
+  </div>
+  <div class="stat-card done" data-aos="zoom-in" data-aos-delay="300">
+    <div class="stat-num">{{ done }}</div>
+    <div class="stat-label">Completed</div>
+  </div>
+</div>
+
+<div class="add-toggle" onclick="toggleForm()" data-aos="fade-right" data-aos-delay="400">
+  <span id="toggle-icon">+</span> Add New Task
+</div>
+
+<div class="card add-form" id="add-form">
+  <form method="POST" action="{{ url_for('add_task') }}">
+    <div class="add-row">
+      <div class="form-group" style="margin-bottom:0">
+        <label>Task Title</label>
+        <input type="text" name="title" placeholder="What needs to be done?" required>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label>Priority</label>
+        <select name="priority">
+          <option value="low">Low</option>
+          <option value="medium" selected>Medium</option>
+          <option value="high">High</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group" style="margin-top:12px">
+      <label>Description (optional)</label>
+      <textarea name="description" placeholder="Add more details..." rows="2"></textarea>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button type="submit" class="btn btn-primary">Add Task</button>
+      <button type="button" class="btn btn-ghost" onclick="toggleForm()">Cancel</button>
+    </div>
+  </form>
+</div>
+
+<div class="filters" data-aos="fade-in" data-aos-delay="500">
+  <span class="filter-label">Status:</span>
+  <a class="pill {% if filter_by == 'all' %}active{% endif %}" href="?filter=all&priority={{ priority_f }}">All</a>
+  <a class="pill {% if filter_by == 'active' %}active{% endif %}" href="?filter=active&priority={{ priority_f }}">Active</a>
+  <a class="pill {% if filter_by == 'completed' %}active{% endif %}" href="?filter=completed&priority={{ priority_f }}">Done</a>
+  <div class="sep"></div>
+  <span class="filter-label">Priority:</span>
+  <a class="pill {% if priority_f == 'all' %}active{% endif %}" href="?filter={{ filter_by }}&priority=all">All</a>
+  <a class="pill {% if priority_f == 'low' %}active{% endif %}" href="?filter={{ filter_by }}&priority=low">Low</a>
+  <a class="pill {% if priority_f == 'medium' %}active{% endif %}" href="?filter={{ filter_by }}&priority=medium">Medium</a>
+  <a class="pill {% if priority_f == 'high' %}active{% endif %}" href="?filter={{ filter_by }}&priority=high">High</a>
+</div>
+
+<div class="task-list">
+  {% if tasks %}
+    {% for task in tasks %}
+    <div class="task-card {% if task.completed %}done-card{% endif %}" data-aos="fade-up" data-aos-offset="0">
+      <div class="priority-dot {{ task.priority }}"></div>
+      <div class="task-body">
+        <div class="task-title">{{ task.title }}</div>
+        {% if task.description %}
+        <div class="task-desc">{{ task.description }}</div>
+        {% endif %}
+        <div class="task-meta">
+          <span class="badge {{ task.priority }}">{{ task.priority }}</span>
+          {% if task.completed %}
+          <span class="badge done">done</span>
+          {% endif %}
+          <span class="task-date">{{ task.created_at.strftime('%d %b %Y') }}</span>
+        </div>
+      </div>
+      <div class="task-actions">
+        <a href="{{ url_for('complete_task', task_id=task.id) }}" class="btn btn-ghost btn-sm">
+          {% if task.completed %}Undo{% else %}Done{% endif %}
+        </a>
+        <a href="{{ url_for('edit_task', task_id=task.id) }}" class="btn btn-ghost btn-sm">Edit</a>
+        <a href="{{ url_for('delete_task', task_id=task.id) }}"
+           class="btn btn-danger btn-sm"
+           onclick="return confirm('Delete this task?')">X</a>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+  <div class="empty">
+    <div class="empty-icon">📋</div>
+    <p>No tasks here. Add one above!</p>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+  function toggleForm() {
+    var form = document.getElementById('add-form');
+    var icon = document.getElementById('toggle-icon');
+    form.classList.toggle('open');
+    icon.textContent = form.classList.contains('open') ? 'X' : '+';
+  }
+</script>
+
+{% endblock %}
